@@ -638,6 +638,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 button.primary:disabled, button.cashout:disabled, button.secondary:disabled {
   background: #1b283d; color: #8293ac; border-color: #2b3b52; box-shadow: none;
 }
+#launchProtection:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px;
+  margin-bottom: 9px; font-size: 13px; line-height: 1.4; color: #c6d6e9;
+}
+#protectionCount { color: #71ffe3; font-variant-numeric: tabular-nums; }
 .launch-controls, .bet-row, .action-row, .control-footer, .reservation-row { display: flex; align-items: center; gap: 10px; }
 .launch-controls { align-items: flex-end; gap: var(--pad); }
 .bet-row { flex: 1.2; align-items: flex-end; gap: 7px; }
@@ -1829,6 +1834,10 @@ html:lang(en) #contractNotice { flex-wrap: wrap; row-gap: 0; }
             </button>
             <button type="button" id="payloadManage" class="secondary small" aria-label="卫星管理"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>卫星管理</span></button>
           </div>
+          <div id="launchProtection" role="status" hidden>
+            <strong id="protectionCount"></strong>
+            <span id="protectionRule"></span>
+          </div>
           <form id="launchForm" class="launch-controls">
             <div id="trialOrder" hidden>
               <strong>免费代工试飞</strong>
@@ -2198,7 +2207,7 @@ html:lang(en) #contractNotice { flex-wrap: wrap; row-gap: 0; }
 (function () {
   
   const STORAGE_KEY = "project-ascension-demo-0.1";
-  const VERSION = 26;
+  const VERSION = 27;
   
   function load() {
      try {
@@ -2335,6 +2344,11 @@ window.I18n = (() => {
     "基地控制台": "Base controls",
     "待发射": "Ready",
     "按当前配置从点火飞到倍率上限的概率，已计入发射失败的风险。": "Chance of reaching the cap with this setup, including the risk of launch failure.",
+    "到顶率已计入新手保护。": "Cap chance includes launch protection.",
+    "下轮起剩余保护 {0} 次": "Protected launches left after this flight: {0}",
+    "新手保护剩余 {0} 次": "Launch protection remaining: {0}",
+    "已达 3×，继续飞行可能坠毁。": "3× reached. You can crash now.",
+    "保证飞到 3×，可提前结算。": "Safe up to 3×. You can cash out early.",
     "到顶率": "Cap chance",
     "上限 5×": "Cap 5×",
     "高度": "Altitude",
@@ -2676,9 +2690,9 @@ window.I18n = (() => {
     "投入本金": "Choose your stake",
     "输入整数金额，或点「一半」。记得给下次发射留些钱。": "Enter a whole dollar amount or tap Half. Save some money for the next flight.",
     "点火升空": "Liftoff",
-    "点「发射」或按空格。发射可能失败。顺利升空后，倍率从 1× 开始上升，飞得越久越容易坠毁。": "Tap Launch or press Space. Launches can fail. After liftoff, the multiplier climbs from 1× and the risk rises with it.",
+    "点「发射」或按空格。前 10 次普通发射保证飞到 3×，教程首飞不计入次数。保护用完后，点火也可能失败。": "Tap Launch or press Space. Your first 10 regular flights are safe up to 3×. The tutorial doesn’t count. Once protection runs out, launches can fail.",
     "代工试飞的上限是 {0}，到顶率为 100%。普通发射时，这里显示从点火到自动结算的成功率。": "Test flights can reach {0} with 100% certainty. On regular flights, this shows the odds of reaching automatic payout.",
-    "从点火到 {0} 自动结算，成功率为 {1}，已计入发射失败的风险。同一枚火箭，上限越高，越难到顶。": "Your chance of reaching {0} for automatic payout is {1}, including launch failure. Higher caps are harder to reach with the same rocket.",
+    "从点火到 {0} 自动结算，成功率为 {1}。同一枚火箭，上限越高，越难到顶。": "Your chance of reaching {0} for automatic payout is {1}. Higher caps are harder to reach with the same rocket.",
     "飞行中结算": "Cash out in flight",
     "点「结算」或按空格。回款 = 本金 × 当前倍率。到顶自动结算，坠毁可能损失全部本金。": "Tap Cash Out or press Space to collect your stake times the multiplier. The cap pays automatically. A crash can cost your whole stake.",
     "下轮自动投入同额本金": "Next flight’s stake",
@@ -2744,7 +2758,7 @@ window.I18n = (() => {
     "下轮本金已预留": "Next stake reserved",
     "可用余额为 {0}。下轮已自动投入 {1}，和上轮一样。发射时不会重复扣款。点「取出本金」可全额取回。": "You have {0} available. We reserved {1}, the same stake as last time. You won’t pay twice. Tap Release Funds to take it back.",
     "下一趟由你决定": "Your call next time",
-    "飞到 {0} 自动结算。算上发射失败的风险，到顶率为 {1}。飞得越久，收益和风险越高。升空后随时可点「结算」或按空格。": "Automatic payout is at {0}. Your odds are {1}, including launch failure. Risk and reward rise as you fly. Tap Cash Out or press Space anytime after liftoff.",
+    "教程首飞不计入次数。前 10 次普通发射保证飞到 3×，可提前结算。超过 3× 后可能坠毁。飞到 {0} 自动结算，当前到顶率为 {1}。": "The tutorial doesn’t count. Your first 10 regular launches are safe up to 3×. Cash out early or risk a crash above 3×. Your chance of reaching automatic payout at {0} is {1}.",
     "发射台就绪。点「发射」或按空格点火。": "Pad clear. Tap Launch or press Space.",
     "点火！倍率正在上升，等我口令。": "Ignition! Multiplier climbing. Stand by.",
     "到 {0}× 了！点「结算」或按空格，收回 ${1}。": "{0}×! Tap Cash Out or press Space to collect ${1}.",
@@ -2771,9 +2785,9 @@ window.I18n = (() => {
     try {
       const saved = localStorage.getItem(key);
       if (saved === "en" || saved === "zh") return saved;
-    } catch { /* A blocked store can still play in the browser language. */ }
+    } catch { /* A blocked store can still play in English. */ }
     // The demo shipped in Chinese before language selection was available.
-    const language = window.GameSave.load() || /^zh\b/i.test(navigator.language) ? "zh" : "en";
+    const language = window.GameSave.load() ? "zh" : "en";
     try { localStorage.setItem(key, language); } catch { /* No persistent settings. */ }
     return language;
   }
@@ -2926,8 +2940,11 @@ window.I18n = (() => {
     startMultiplier, capMultiplier, thrustLevel, instantCrashRate, shieldEnabled, crashTimeFactor, overloadKm = Infinity,
     overloadRate = null, overloadProgressPerRiskSecond = 1,
   }) {
+    if (capMultiplier <= startMultiplier) return 1;
     const targetTime = elapsedAtMultiplier(startMultiplier, capMultiplier, "timed");
-    const overloadAt = overloadKm / CLIMB_KM_PER_SECOND;
+    // Risk may begin at 3×, but the overload altitude is measured from liftoff.
+    const overloadAt = Math.max(0, overloadKm / CLIMB_KM_PER_SECOND
+      - elapsedAtMultiplier(1, startMultiplier, "timed"));
     const capTime = overloadRate === null
       ? Math.min(targetTime, overloadAt)
       : riskTime(targetTime, overloadAt, overloadRate);
@@ -4932,7 +4949,7 @@ window.StationFinale = (() => {
 })();
 </script>
     <script>/* The opening lesson waits for real player input. Replays only change the visible scene. */
-window.GameGuide = function ({ getState, persist, active, setOperation, setManagement, hangar, cashout }) {
+window.GameGuide = function ({ getState, renderProtection, persist, active, setOperation, setManagement, hangar, cashout }) {
   const { tr } = window.I18n;
   const $ = id => document.getElementById(id);
   const { miningThreshold, smeltingThreshold, requirement } = window.FlightMilestones;
@@ -4970,10 +4987,10 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
       name: tr("首次发射"), icon: "ship", available: () => true,
       steps: [
         ["flight", ".bet-row, #trialOrder", tr("投入本金"), tr("输入整数金额，或点「一半」。记得给下次发射留些钱。")],
-        ["flight", "#launchButton", tr("点火升空"), tr("点「发射」或按空格。发射可能失败。顺利升空后，倍率从 1× 开始上升，飞得越久越容易坠毁。")],
+        ["flight", "#launchButton", tr("点火升空"), tr("点「发射」或按空格。前 10 次普通发射保证飞到 3×，教程首飞不计入次数。保护用完后，点火也可能失败。")],
         ["flight", ".cap-probability-readout", tr("到顶率"), s => window.Finance.trial(s) ?
           tr("代工试飞的上限是 {0}，到顶率为 100%。普通发射时，这里显示从点火到自动结算的成功率。", $("capMarker").textContent) :
-          tr("从点火到 {0} 自动结算，成功率为 {1}，已计入发射失败的风险。同一枚火箭，上限越高，越难到顶。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
+          tr("从点火到 {0} 自动结算，成功率为 {1}。同一枚火箭，上限越高，越难到顶。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
         ["flight", "#cashoutButton", tr("飞行中结算"), tr("点「结算」或按空格。回款 = 本金 × 当前倍率。到顶自动结算，坠毁可能损失全部本金。")],
         ["flight", ".reservation-row", tr("下轮自动投入同额本金"), tr("投 $5，2× 结算收回 $10，下轮仍投 $5。坠毁后也会预留，余额不足时跳过。发射时不再扣款，发射前可点「取出本金」。")],
         ["flight", "#milestoneStrip", tr("倍率里程碑"), tr("飞到目标倍率才会点亮里程碑。点这里查看进度，点顶栏问号回看教程。")],
@@ -5106,7 +5123,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     ["flight", ".reservation-row", tr("下轮本金已预留"), s =>
       tr("可用余额为 {0}。下轮已自动投入 {1}，和上轮一样。发射时不会重复扣款。点「取出本金」可全额取回。", formatMoney(s.credits), formatMoney(s.reservedBet))],
     ["flight", ".cap-probability-readout", tr("下一趟由你决定"), () =>
-      tr("飞到 {0} 自动结算。算上发射失败的风险，到顶率为 {1}。飞得越久，收益和风险越高。升空后随时可点「结算」或按空格。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
+      tr("教程首飞不计入次数。前 10 次普通发射保证飞到 3×，可提前结算。超过 3× 后可能坠毁。飞到 {0} 自动结算，当前到顶率为 {1}。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
     ...chapters.start.steps.slice(5),
   ];
   let opening = makeOpening(), chapters = makeChapters(), practiceSteps = makePractice(chapters);
@@ -5391,6 +5408,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     practice = false;
     if (chapter === "assembly") delete getState().guideAssemblyModel;
     progress()[chapter] = "done";
+    if (chapter === "start") renderProtection();
     persist();
     const firstView = chapters[chapter].steps[0][0];
     if (index === OVERVIEW) setOverview(false);
@@ -5547,6 +5565,8 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
   const UPGRADE_UNLOCK_COST = 50;
   const { firstFlight } = window.UpgradeData;
   const DEFAULT_BET = firstFlight.bet;
+  const PROTECTED_FLIGHTS = 10;
+  const PROTECTED_TARGET = 3;
   const RECENT_FLIGHT_LIMIT = 5;
   const MINE_LOOKAHEAD = 200;
   const NEW_FLIGHT_CRASH_TIME_FACTOR = 2;
@@ -5585,6 +5605,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     parallelBatch: null,
     lastAltitudeKm: null,
     lastResult: null,
+    protectionsLeft: PROTECTED_FLIGHTS,
     recentFlights: [],
     bestMultiplier: 1,
     demoCompleted: false,
@@ -5620,9 +5641,10 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
   const armorLine = level => overloadAltitude(parameters.overload(level) + state.legacyOverloadBonusKm);
   const currentOverloadKm = () => armorLine(state.levels.overload);
   const lineMultiplier = km => fmt(window.RocketMath.multiplierAtAltitude(km)) + "×";
+  const protectedFlight = () => state.round?.protectedLaunch ?? (state.protectionsLeft > 0);
   const probabilityAt = target => window.RocketMath.capProbability({
-    startMultiplier: START_MULTIPLIER, capMultiplier: target, thrustLevel: state.levels.thrust,
-    instantCrashRate: parameters.safety(state.levels.safety), shieldEnabled: state.prestige.shield,
+    startMultiplier: protectedFlight() ? PROTECTED_TARGET : START_MULTIPLIER, capMultiplier: target, thrustLevel: state.levels.thrust,
+    instantCrashRate: protectedFlight() ? 0 : parameters.safety(state.levels.safety), shieldEnabled: state.prestige.shield,
     crashTimeFactor: NEW_FLIGHT_CRASH_TIME_FACTOR, overloadKm: currentOverloadKm(),
   });
   const priceMarkup = (price, ore = {}, hint = "") => [
@@ -5742,6 +5764,26 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     state.recentFlights = recentFlights
       .filter(result => Number.isFinite(result?.profit) && Number.isFinite(result.multiplier))
       .slice(0, RECENT_FLIGHT_LIMIT);
+    if (saved.version < 27) {
+      const r = state.round;
+      const regular = r && !r.guided && !r.trial;
+      if (Number.isInteger(saved.protectionsLeft)) {
+        // The five-launch version stopped counting at zero. Grant the difference once.
+        state.protectionsLeft = Math.max(0, Math.min(5, saved.protectionsLeft)) + PROTECTED_FLIGHTS - 5;
+      } else {
+        // Pre-counter saves only retain five results. A full regular history may be much older.
+        const used = state.recentFlights.filter(f => !f.guided && !f.trial).length;
+        state.protectionsLeft = used === RECENT_FLIGHT_LIMIT ? 0 : PROTECTED_FLIGHTS - used;
+        if (regular) {
+          r.protectedLaunch = state.protectionsLeft > 0 && (igniting(r) || r.crashPoint > PROTECTED_TARGET);
+          if (state.protectionsLeft > 0) state.protectionsLeft--;
+        }
+      }
+      if (Number.isInteger(saved.protectionsLeft) && regular && r.protectedLaunch && !igniting(r) && r.multiplier < PROTECTED_TARGET) {
+        // Keep the original random roll, shifting the start of risk from 2× to 3×.
+        r.crashPoint = Math.min(Number.MAX_VALUE, r.crashPoint * PROTECTED_TARGET / 2);
+      }
+    }
     if (state.round) {
       // Preserve the overload rule used when this flight launched.
       if (state.round.overloadRate === undefined) state.round.overloadRate = 3;
@@ -5990,8 +6032,10 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     const s=START_MULTIPLIER;
     const speed = parameters.speed(state.levels.speed);
     const recovery = orbit.recoveryPercent(state.orbit.deployed.recovery);
+    const protectedLaunch = !guided && !trial && state.protectionsLeft > 0;
+    if (protectedLaunch) state.protectionsLeft--;
     state.round = {
-      bet, payload, trial, guided, recovery, rescue:perk("rescue"), overloadProgressPerRiskSecond: 1,
+      bet, payload, trial, guided, protectedLaunch, recovery, rescue:perk("rescue"), overloadProgressPerRiskSecond: 1,
       multiplier: s, startMultiplier: s, elapsed: 0, ignitionRemaining: IGNITION_SECONDS, flightModel: "timed",
       shieldAvailable: !trial && state.prestige.shield, insuranceRate: insuranceRate(),
       capMultiplier: guided ? firstFlight.target : trial ? finance.trialCap : cap(),
@@ -6019,7 +6063,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
       persist();
       return;
     }
-    if (Math.random() < parameters.safety(state.levels.safety)) {
+    if (!protectedFlight() && Math.random() < parameters.safety(state.levels.safety)) {
       if (!state.round.shieldAvailable) {
         settleCrash("launch");
         return;
@@ -6028,7 +6072,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
       event(tr("护盾生效，避免了发射失败"), "warning");
     }
     round.forecast = Boolean(state.orbit.deployed.weather && Math.random() * 100 < orbit.weatherPercent(state.orbit.deployed.weather));
-    round.crashPoint = nextCrashPoint(round.startMultiplier, state.levels.thrust, round.flightModel,
+    round.crashPoint = nextCrashPoint(protectedFlight() ? PROTECTED_TARGET : round.startMultiplier, state.levels.thrust, round.flightModel,
       round.crashTimeFactor, round.hullStrength, round.overloadKm, round.overloadRate, round.overloadProgressPerRiskSecond);
     persist();
   }
@@ -6638,13 +6682,14 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     $("unlockUpgradesButton").disabled = !canUnlockUpgrades();
     const signature = JSON.stringify([
       state.levels, state.prestige.shield, state.prestige.extensions, finance.frozen(state.loan), finance.trial(state),
-      state.upgradesUnlocked, state.miningUnlocked, state.smeltingUnlocked, state.revealedUpgrades, active(), quotes, perk("boost"),
+      state.upgradesUnlocked, state.miningUnlocked, state.smeltingUnlocked, state.revealedUpgrades, active(), protectedFlight(), quotes, perk("boost"),
     ]);
     if(signature===cardSignature)return;
     cardSignature=signature;
     const trial = finance.trial(state);
     const readout = $("capProbabilityLabel").parentElement;
-    readout.title = trial ? tr("代工试飞不会坠毁。") : tr("按当前配置从点火飞到倍率上限的概率，已计入发射失败的风险。");
+    readout.title = trial ? tr("代工试飞不会坠毁。") : protectedFlight() ?
+      tr("到顶率已计入新手保护。") : tr("按当前配置从点火飞到倍率上限的概率，已计入发射失败的风险。");
     $("capProbabilityLabel").textContent = trial ? tr("试飞到顶率") : state.round &&
       (state.round.overloadKm !== currentOverloadKm() || state.round.overloadRate !== null ||
         (state.round.overloadProgressPerRiskSecond ?? 1) !== 1 || flightCap() !== cap()) ? tr("下轮到顶率") : tr("到顶率");
@@ -6726,8 +6771,24 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     }).join("");
   }
 
+  function renderProtection() {
+    const r = state.round;
+    const protection = $("launchProtection");
+    protection.hidden = !protectedFlight() || finance.trial(state) ||
+      !(state.guideProgress.start === "done" || state.guideProgress.start >= 2);
+    if (!protection.hidden) {
+      const count = r ? tr("下轮起剩余保护 {0} 次", state.protectionsLeft) :
+        tr("新手保护剩余 {0} 次", state.protectionsLeft);
+      const rule = r && r.multiplier >= PROTECTED_TARGET ? tr("已达 3×，继续飞行可能坠毁。") :
+        tr("保证飞到 3×，可提前结算。");
+      if ($("protectionCount").textContent !== count) $("protectionCount").textContent = count;
+      if ($("protectionRule").textContent !== rule) $("protectionRule").textContent = rule;
+    }
+  }
+
   function render() {
     const r = state.round;
+    renderProtection();
     const m = r?.multiplier ?? state.lastResult?.multiplier ?? START_MULTIPLIER;
     const altitudeKm = r ? altitudeAt(r.elapsed) : (state.lastAltitudeKm ?? 0);
     $("altitudeValue").textContent = altitudeText(altitudeKm);
@@ -6988,6 +7049,7 @@ window.GameGuide = function ({ getState, persist, active, setOperation, setManag
     },
   });
   const guide = window.GameGuide({
+    renderProtection,
     getState: () => state, persist, active, setOperation, setManagement, hangar, cashout,
   });
   window.I18n.bindSwitch(() => {
