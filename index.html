@@ -190,8 +190,9 @@
 .altitude-readout { margin-left: .8em; padding-left: 1em; border-left: 1px solid #d7e3ff61; gap: .4em; }
 .altitude-readout strong { color: white; }
 .overload-readout { width: fit-content; margin-top: .9em; font-size: .88em; }
-.overload-readout[data-high="true"], #mineRisk[data-high="true"] { color: #ffe2bf; background: #982718cf; padding: 5px 9px; border-radius: 5px; }
-.flight-scene:has([data-high="true"])::after, .mine-scene:has([data-high="true"])::after {
+#mineRisk[data-level="medium"] { color: #ffd27a; }
+.overload-readout[data-high="true"], #mineRisk[data-level="high"] { color: #ffe2bf; background: #982718cf; padding: 5px 9px; border-radius: 5px; }
+.flight-scene:has([data-high="true"])::after, .mine-scene.beyond-line::after {
   position:absolute; content:""; inset:0; box-shadow: inset 0 0 55px #ff4d2290; pointer-events:none; animation: beacon 1.15s infinite;
 }
 .flight-result { display: inline; }
@@ -349,6 +350,18 @@ html[data-motion="off"] .exhaust { opacity:.78; }
 .mine-scene[data-phase="extracted"] .mine-drill { filter:drop-shadow(0 0 10px var(--mint)); }
 .mine-telemetry { position:relative; width:59%; padding:clamp(12px,4cqw,38px) 0 0 clamp(12px,4cqw,38px); text-shadow:0 2px 6px #020915; }
 .mine-telemetry h2 { color:#b4ecff; font-size:clamp(.88rem,2cqw,1.15rem); }
+.mine-scene.beyond-line::after {
+  box-shadow: inset 0 0 0 3px #ff684e, inset 0 0 48px #f8341aaa;
+}
+.mine-scene.beyond-line #mineHeading {
+  width:fit-content; color:#fff6e9; background:#a32217; text-shadow:none;
+  box-shadow:0 0 0 4px #a32217, 0 0 0 5px #ff9477; border-radius:2px;
+}
+.mine-scene.beyond-line #mineHeading::before { content:"⚠︎"; margin-right:.35em; color:#ffda88; }
+.mine-scene.beyond-line .mine-shaft { border-color:#ff7053; box-shadow:inset 0 0 18px #e03223a8, 0 0 14px #ec392e85; }
+@media (prefers-reduced-motion: reduce) {
+  .mine-scene.beyond-line::after { animation:none; }
+}
 .mine-telemetry #mineDepth { margin: .16em 0; font-size:clamp(26px,min(10cqw,14cqh),96px); }
 .mine-telemetry p { font-size:clamp(.75rem,1.7cqw,1rem); }
 .mine-backpack { max-width:290px; background:#09142bcc; border:1px solid #48618891; border-radius:10px; padding:12px; margin-top:clamp(10px,4cqh,30px); }
@@ -1889,7 +1902,7 @@ html:lang(en) #contractNotice { flex-wrap: wrap; row-gap: 0; }
               <div id="mineDust" class="mine-dust"></div>
             </div>
             <div class="mine-telemetry">
-              <h2 id="mineHeading">地下矿井</h2>
+              <h2 id="mineHeading" aria-live="assertive" aria-atomic="true">地下矿井</h2>
               <strong id="mineDepth">0 m</strong>
               <p id="mineRisk"></p>
               <section class="mine-backpack" aria-labelledby="backpackHeading">
@@ -2333,6 +2346,7 @@ window.I18n = (() => {
     "地球基地": "Earth Base",
     "地球发射场": "Launchpad",
     "地下矿井": "Mine",
+    "已越过高风险线": "Past risk line",
     "熔炼工坊": "Foundry",
     "近地轨道": "Low Orbit",
     "基地管理": "Base",
@@ -2533,11 +2547,9 @@ window.I18n = (() => {
     "挖掘中": "Digging",
     "开挖 {0}": "Dig {0}",
     "免费开挖（剩 {0} 次）": "Free dig ({0} left)",
-    "下一晶体 {0} m": "Next crystal {0} m",
     "晶体 {0} m 起": "Crystal from {0} m",
     "勘探范围 ": "Scan ",
-    "高风险区，": "Danger! ",
-    "{0}每秒塌方率 {1}%": "{0}Collapse risk {1}%/s",
+    "每 100 m 塌方率 {0}%": "Cave-in risk over next 100 m: {0}%",
     "高风险线 {0} m": "Risk line {0} m",
     "塌方后回收 {0}": "Collapse! Salvaged {0}",
     "矿井塌方，本轮材料丢失。": "Cave-in! Cargo lost.",
@@ -2737,7 +2749,7 @@ window.I18n = (() => {
     "开挖费用": "Dig fees",
     "点「开挖」或按空格。首次免费，之后每次 $5 起，费用不退。升级卡上，箭头右侧是升级后的挖掘成本。": "Tap Dig or press Space. The first dig is free. Later digs start at $5 and are nonrefundable. The cost after the arrow applies after upgrading.",
     "塌方风险": "Cave-in risk",
-    "越过高风险线后，越深越容易塌方。深岩支架每升一级，风险线下移 240 m。满级时，前四个晶体矿点都不会越线。": "Below the risk line, cave-ins become more likely as you descend. Each level of Mine Supports moves the line down 240 m. At max level it covers the first four crystal veins.",
+    "下钻时显示再挖 100 m 的塌方风险。越过高风险线后，越深越容易塌方。深岩支架每升一级，风险线下移 240 m。满级时，前四个晶体矿点都不会越线。": "While drilling, the gauge shows cave-in risk for the next 100 m. Below the risk line, cave-ins become more likely as you descend. Each level of Mine Supports moves the line down 240 m. At max level it covers the first four crystal veins.",
     "钻头自动采矿。晶体矿点从 640 m 起，每隔 160 m 一处。下钻 80 m 后可点「撤离并入库」或按空格。塌方会损失本轮材料。": "The drill collects ore automatically. Crystal veins start at 640 m and repeat every 160 m. From 80 m down, tap Extract or press Space. A cave-in can cost you the whole haul.",
     "飞到 {0}，熔炼工坊已开放": "{0} reached. Foundry open",
     "6 份铁矿、2 份钛矿和 1 枚晶体可炼出 1 份星钛合金。缺晶体就去矿井，挖到 640 m 或更深。": "Smelt 6 Iron, 2 Titanium and 1 Crystal into 1 Star Alloy. For crystals, dig to 640 m or deeper.",
@@ -3226,6 +3238,13 @@ window.I18n = (() => {
     return BASE_RATE * exposed + DEEP_RATE_GROWTH * deep ** 2 / 2;
   }
 
+  function collapseRiskNext100m(depth, support) {
+    const limit = support / DRILL_SPEED;
+    // Condition on reaching this depth. Drill speed changes time, not risk per metre.
+    return 1 - Math.exp(cumulativeHazard(depth / DRILL_SPEED, limit)
+      - cumulativeHazard((depth + 100) / DRILL_SPEED, limit));
+  }
+
   function collapseAt(supportLevel, elapsed = 0, legacy = false, bonus = 0) {
     const limit = supportDepth(supportLevel, legacy, bonus) / DRILL_SPEED;
     const shallowHazard = cumulativeHazard(limit, limit);
@@ -3249,7 +3268,7 @@ window.I18n = (() => {
   const oreText = ore => oreLines(ore).join(tr("、"));
   const hasOre = (stock, cost) => Object.entries(cost).every(([key, count]) => stock[key] >= count);
 
-  window.Mining = { materials, nextCrystal, digFee, emptyOre, depthAt, supportDepth, pocketsBetween, pocketYield, collectOre, legacyHaulAt, collapseAt, collapseRiskAt, supportCosts, yieldCosts, oreLines, oreText, hasOre };
+  window.Mining = { materials, nextCrystal, digFee, emptyOre, depthAt, supportDepth, pocketsBetween, pocketYield, collectOre, legacyHaulAt, collapseAt, collapseRiskAt, collapseRiskNext100m, supportCosts, yieldCosts, oreLines, oreText, hasOre };
 })();
 </script>
     <script>/* Foundry recipes, furnace upgrades, and batch timing. */
@@ -5061,7 +5080,7 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
       steps: [
         ["mine", "#mineMode", tr("突破 {0}，地下矿井已开放", requirement(miningThreshold)), tr("矿石可用来加固火箭或升级矿井。点顶部「地下矿井」就能回来。")],
         ["mine", "#digButton", tr("开挖费用"), tr("点「开挖」或按空格。首次免费，之后每次 $5 起，费用不退。升级卡上，箭头右侧是升级后的挖掘成本。")],
-        ["mine", "#mineRisk", tr("塌方风险"), tr("越过高风险线后，越深越容易塌方。深岩支架每升一级，风险线下移 240 m。满级时，前四个晶体矿点都不会越线。")],
+        ["mine", "#mineRisk", tr("塌方风险"), tr("下钻时显示再挖 100 m 的塌方风险。越过高风险线后，越深越容易塌方。深岩支架每升一级，风险线下移 240 m。满级时，前四个晶体矿点都不会越线。")],
         ["mine", "#extractButton", tr("撤离并入库"), tr("钻头自动采矿。晶体矿点从 640 m 起，每隔 160 m 一处。下钻 80 m 后可点「撤离并入库」或按空格。塌方会损失本轮材料。")],
       ],
     },
@@ -5550,7 +5569,7 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
   =window.UpgradeData, $=id=>document.getElementById(id);
   const { nextCrashPoint, multiplierAt, elapsedAtMultiplier, altitudeAt, overloadAltitude } = window.RocketMath;
   const { miningThreshold, smeltingThreshold, requirement, displayDigits } = window.FlightMilestones;
-  const { emptyOre, depthAt, digFee, supportDepth, pocketsBetween, collectOre, legacyHaulAt, collapseAt, collapseRiskAt, supportCosts, yieldCosts, oreLines, oreText, hasOre } = window.Mining;
+  const { emptyOre, depthAt, digFee, supportDepth, pocketsBetween, collectOre, legacyHaulAt, collapseAt, collapseRiskNext100m, supportCosts, yieldCosts, oreLines, oreText, hasOre } = window.Mining;
   const { capacities, capacityCosts, speedCosts, batchCost, speedEffect } = window.Smelting;
   const orbit = window.Orbit;
   const finance = window.Finance;
@@ -6532,8 +6551,7 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
     if ($("digLabel").textContent !== digLabel) $("digLabel").textContent = digLabel;
     $("digWarning").hidden = !warning;
     if ($("digWarning").textContent !== warning) $("digWarning").textContent = warning;
-    const next = window.Mining.nextCrystal(round ? depth : 0, round?.legacy);
-    const crystalLabel = round ? tr("下一晶体 {0} m", next) : tr("晶体 {0} m 起", next);
+    const crystalLabel = tr("晶体 {0} m 起", window.Mining.nextCrystal(0, round?.legacy));
     if ($("crystalDepth").textContent !== crystalLabel) $("crystalDepth").textContent = crystalLabel;
     $("extractButton").disabled = !round || depth < 80;
     const scene = $("mineScene");
@@ -6547,11 +6565,16 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
     renderMinePockets(depth, !result);
     $("mineDepth").textContent = `${fmt(depth)} m`;
     const risk = $("mineRisk");
-    const highRisk = Boolean(round && depth > support);
-    risk.dataset.high = highRisk;
-    risk.textContent = round
-      ? tr("{0}每秒塌方率 {1}%", highRisk ? tr("高风险区，") : "", (collapseRiskAt(round.elapsed, state.supportLevel, round.legacy, round.bonus, round.speed, round.baseDepth) * 100).toFixed(1))
-      : tr("高风险线 {0} m", support);
+    const beyondLine = Boolean(round && depth > support);
+    const heading = $("mineHeading");
+    const title = beyondLine ? tr("已越过高风险线") : tr("地下矿井");
+    if (heading.textContent !== title) heading.textContent = title;
+    scene.classList.toggle("beyond-line", beyondLine);
+    const chance = round ? collapseRiskNext100m(depth, support) : 0;
+    const level = chance >= 0.30 ? "high" : chance >= 0.10 ? "medium" : "low";
+    risk.dataset.level = round ? level : "";
+    risk.textContent = !round ? tr("高风险线 {0} m", support)
+      : tr("每 100 m 塌方率 {0}%", (chance * 100).toFixed(1));
     for (const slot of backpackSlots) {
       const count = round?.haul[slot.dataset.ore] ?? 0;
       slot.hidden = count === 0;
