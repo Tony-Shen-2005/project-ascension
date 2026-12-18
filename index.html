@@ -2690,7 +2690,7 @@ window.I18n = (() => {
     "投入本金": "Choose your stake",
     "输入整数金额，或点「一半」。记得给下次发射留些钱。": "Enter a whole dollar amount or tap Half. Save some money for the next flight.",
     "点火升空": "Liftoff",
-    "点「发射」或按空格。前 10 次普通发射保证飞到 3×，教程首飞不计入次数。保护用完后，点火也可能失败。": "Tap Launch or press Space. Your first 10 regular flights are safe up to 3×. The tutorial doesn’t count. Once protection runs out, launches can fail.",
+    "点「发射」或按空格。升空后，倍率从 1× 开始上升。": "Tap Launch or press Space. After liftoff, the multiplier climbs from 1×.",
     "代工试飞的上限是 {0}，到顶率为 100%。普通发射时，这里显示从点火到自动结算的成功率。": "Test flights can reach {0} with 100% certainty. On regular flights, this shows the odds of reaching automatic payout.",
     "从点火到 {0} 自动结算，成功率为 {1}。同一枚火箭，上限越高，越难到顶。": "Your chance of reaching {0} for automatic payout is {1}. Higher caps are harder to reach with the same rocket.",
     "飞行中结算": "Cash out in flight",
@@ -2757,8 +2757,9 @@ window.I18n = (() => {
     "本金 ${0} × {1} = ${2}，这趟净赚 {3}。现在共有 {4}。": "${0} × {1} = ${2}. You earned {3} for a total of {4}.",
     "下轮本金已预留": "Next stake reserved",
     "可用余额为 {0}。下轮已自动投入 {1}，和上轮一样。发射时不会重复扣款。点「取出本金」可全额取回。": "You have {0} available. We reserved {1}, the same stake as last time. You won’t pay twice. Tap Release Funds to take it back.",
-    "下一趟由你决定": "Your call next time",
-    "教程首飞不计入次数。前 10 次普通发射保证飞到 3×，可提前结算。超过 3× 后可能坠毁。飞到 {0} 自动结算，当前到顶率为 {1}。": "The tutorial doesn’t count. Your first 10 regular launches are safe up to 3×. Cash out early or risk a crash above 3×. Your chance of reaching automatic payout at {0} is {1}.",
+    "新手保护": "Launch protection",
+    "前 10 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。": "Your first 10 regular launches are safe up to 3×. The tutorial flight doesn’t count. Each launch uses one charge, even if you cash out early. Above 3×, the rocket can crash at any time.",
+    "飞到 {0} 会自动结算，当前到顶率为 {1}。想提前结算，点「结算」或按空格。": "Your chance of reaching automatic payout at {0} is {1}. To cash out early, tap Cash Out or press Space.",
     "发射台就绪。点「发射」或按空格点火。": "Pad clear. Tap Launch or press Space.",
     "点火！倍率正在上升，等我口令。": "Ignition! Multiplier climbing. Stand by.",
     "到 {0}× 了！点「结算」或按空格，收回 ${1}。": "{0}×! Tap Cash Out or press Space to collect ${1}.",
@@ -4982,17 +4983,22 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
       tr("还缺 {0}。点缺少的材料，就能在熔炉里查看配方。", list);
   }
 
+  const protectionStep = () => [
+    "flight", "#launchProtection, #launchButton", tr("新手保护"),
+    tr("前 10 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。"),
+  ];
   const makeChapters = () => ({
     start: {
       name: tr("首次发射"), icon: "ship", available: () => true,
       steps: [
         ["flight", ".bet-row, #trialOrder", tr("投入本金"), tr("输入整数金额，或点「一半」。记得给下次发射留些钱。")],
-        ["flight", "#launchButton", tr("点火升空"), tr("点「发射」或按空格。前 10 次普通发射保证飞到 3×，教程首飞不计入次数。保护用完后，点火也可能失败。")],
+        ["flight", "#launchButton", tr("点火升空"), tr("点「发射」或按空格。升空后，倍率从 1× 开始上升。")],
         ["flight", ".cap-probability-readout", tr("到顶率"), s => window.Finance.trial(s) ?
           tr("代工试飞的上限是 {0}，到顶率为 100%。普通发射时，这里显示从点火到自动结算的成功率。", $("capMarker").textContent) :
           tr("从点火到 {0} 自动结算，成功率为 {1}。同一枚火箭，上限越高，越难到顶。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
         ["flight", "#cashoutButton", tr("飞行中结算"), tr("点「结算」或按空格。回款 = 本金 × 当前倍率。到顶自动结算，坠毁可能损失全部本金。")],
         ["flight", ".reservation-row", tr("下轮自动投入同额本金"), tr("投 $5，2× 结算收回 $10，下轮仍投 $5。坠毁后也会预留，余额不足时跳过。发射时不再扣款，发射前可点「取出本金」。")],
+        protectionStep(),
         ["flight", "#milestoneStrip", tr("倍率里程碑"), tr("飞到目标倍率才会点亮里程碑。点这里查看进度，点顶栏问号回看教程。")],
         ["base", "#unlockUpgradesButton, #upgradeHeading", tr("留足发射本金"), s => s.upgradesUnlocked ?
           tr("基地开支从可用余额中扣除。要动用预留本金，先回发射场点「取出本金」。") :
@@ -5122,9 +5128,10 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
       tr("本金 ${0} × {1} = ${2}，这趟净赚 {3}。现在共有 {4}。", bet, target, bet * target, formatMoney(s.lastResult.profit), formatMoney(s.credits + s.reservedBet))],
     ["flight", ".reservation-row", tr("下轮本金已预留"), s =>
       tr("可用余额为 {0}。下轮已自动投入 {1}，和上轮一样。发射时不会重复扣款。点「取出本金」可全额取回。", formatMoney(s.credits), formatMoney(s.reservedBet))],
-    ["flight", ".cap-probability-readout", tr("下一趟由你决定"), () =>
-      tr("教程首飞不计入次数。前 10 次普通发射保证飞到 3×，可提前结算。超过 3× 后可能坠毁。飞到 {0} 自动结算，当前到顶率为 {1}。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
-    ...chapters.start.steps.slice(5),
+    protectionStep(),
+    ["flight", ".cap-probability-readout", tr("到顶率"), () =>
+      tr("飞到 {0} 会自动结算，当前到顶率为 {1}。想提前结算，点「结算」或按空格。", $("capMarker").textContent, $("capProbabilityValue").textContent)],
+    ...chapters.start.steps.slice(6),
   ];
   let opening = makeOpening(), chapters = makeChapters(), practiceSteps = makePractice(chapters);
   function refreshLanguage() {
