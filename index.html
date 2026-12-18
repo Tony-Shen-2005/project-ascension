@@ -2207,7 +2207,7 @@ html:lang(en) #contractNotice { flex-wrap: wrap; row-gap: 0; }
 (function () {
   
   const STORAGE_KEY = "project-ascension-demo-0.1";
-  const VERSION = 27;
+  const VERSION = 28;
   
   function load() {
      try {
@@ -2758,7 +2758,7 @@ window.I18n = (() => {
     "下轮本金已预留": "Next stake reserved",
     "可用余额为 {0}。下轮已自动投入 {1}，和上轮一样。发射时不会重复扣款。点「取出本金」可全额取回。": "You have {0} available. We reserved {1}, the same stake as last time. You won’t pay twice. Tap Release Funds to take it back.",
     "新手保护": "Launch protection",
-    "前 10 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。": "Your first 10 regular launches are safe up to 3×. The tutorial flight doesn’t count. Each launch uses one charge, even if you cash out early. Above 3×, the rocket can crash at any time.",
+    "前 5 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。": "Your first 5 regular launches are safe up to 3×. The tutorial flight doesn’t count. Each launch uses one charge, even if you cash out early. Above 3×, the rocket can crash at any time.",
     "飞到 {0} 会自动结算，当前到顶率为 {1}。想提前结算，点「结算」或按空格。": "Your chance of reaching automatic payout at {0} is {1}. To cash out early, tap Cash Out or press Space.",
     "发射台就绪。点「发射」或按空格点火。": "Pad clear. Tap Launch or press Space.",
     "点火！倍率正在上升，等我口令。": "Ignition! Multiplier climbing. Stand by.",
@@ -4985,7 +4985,7 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
 
   const protectionStep = () => [
     "flight", "#launchProtection, #launchButton", tr("新手保护"),
-    tr("前 10 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。"),
+    tr("前 5 次普通发射保证飞到 3×，教程首飞不占次数。每次发射消耗 1 次保护，提前结算也算。超过 3× 后，火箭随时可能坠毁。"),
   ];
   const makeChapters = () => ({
     start: {
@@ -5572,7 +5572,7 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
   const UPGRADE_UNLOCK_COST = 50;
   const { firstFlight } = window.UpgradeData;
   const DEFAULT_BET = firstFlight.bet;
-  const PROTECTED_FLIGHTS = 10;
+  const PROTECTED_FLIGHTS = 5;
   const PROTECTED_TARGET = 3;
   const RECENT_FLIGHT_LIMIT = 5;
   const MINE_LOOKAHEAD = 200;
@@ -5771,12 +5771,15 @@ window.GameGuide = function ({ getState, renderProtection, persist, active, setO
     state.recentFlights = recentFlights
       .filter(result => Number.isFinite(result?.profit) && Number.isFinite(result.multiplier))
       .slice(0, RECENT_FLIGHT_LIMIT);
-    if (saved.version < 27) {
+    if (saved.version === 27) {
+      // Version 27 started with ten charges. Keep launches already spent.
+      const used = 10 - Math.min(10, saved.protectionsLeft ?? 0);
+      state.protectionsLeft = Math.max(0, PROTECTED_FLIGHTS - used);
+    } else if (saved.version < 27) {
       const r = state.round;
       const regular = r && !r.guided && !r.trial;
       if (Number.isInteger(saved.protectionsLeft)) {
-        // The five-launch version stopped counting at zero. Grant the difference once.
-        state.protectionsLeft = Math.max(0, Math.min(5, saved.protectionsLeft)) + PROTECTED_FLIGHTS - 5;
+        state.protectionsLeft = Math.max(0, Math.min(PROTECTED_FLIGHTS, saved.protectionsLeft));
       } else {
         // Pre-counter saves only retain five results. A full regular history may be much older.
         const used = state.recentFlights.filter(f => !f.guided && !f.trial).length;
